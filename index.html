@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>مركز اللؤلؤة البيضاء الطبي</title>
+
+    <link rel="stylesheet" href="assets/css/styles.css" />
+
+    <link
+      rel="stylesheet"
+      href="assets/css/bootstrap-5.3.7-dist/bootstrap-5.3.7-dist/css/bootstrap.min.css"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  </head>
+
+  <body>
+    <header>
+      <img src="img/logod.png" style="width: 150px; height: 150px" />
+    </header>
+
+    <section class="hero">
+      <div class="hero-left">
+        <div class="appointment-form">
+          <form id="form" onsubmit="return submitLead();">
+            <h2 style="text-align: center; color: #63463e">احجز موعدك الان</h2>
+
+            <input
+              id="nameField"
+              class="form-control"
+              type="text"
+              placeholder="الاسم"
+              required
+            />
+
+            <input
+              id="mobField"
+              class="form-control"
+              type="text"
+              placeholder="الرقم"
+              required
+            />
+
+            <select id="servicerb" class="form-control" required>
+              <option value="إبرة نضارة">إبرة نضارة</option>
+              <option value="حقن بوتوكس">حقن بوتوكس</option>
+              <option value="حقن فيلر">حقن فيلر</option>
+              <option value="جلسات ليزر فل بدي">جلسات ليزر فل بدي</option>
+              <option value="جلسات ليزر ميني بدي">جلسات ليزر ميني بدي</option>
+              <option value="تشقير حواجب">تشقير حواجب</option>
+            </select>
+
+            <br />
+
+            <input type="submit" value="احجز الان" />
+          </form>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <img src="img/offer1.jpeg" style="max-width: 100%" />
+      </div>
+    </section>
+
+    <script>
+      function submitLead() {
+        var name = $("#nameField").val();
+        var phone = $("#mobField").val();
+        var service = $("#servicerb").val();
+
+        if (name.trim() === "") {
+          alert("الرجاء إدخال الاسم");
+          return false;
+        }
+
+        if (phone.trim() === "") {
+          alert("الرجاء إدخال رقم الهاتف");
+          return false;
+        }
+
+        /* ---------------------
+SEND TO SUPABASE
+--------------------- */
+
+        /* ---------------------
+SEND TO SUPABASE
+--------------------- */
+
+        fetch("https://mcuceqciaakpmsczbhte.supabase.co/rest/v1/leads", {
+          method: "POST",
+          headers: {
+            apikey:
+              "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jdWNlcWNpYWFrcG1zY3piaHRlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI2OTU5ODYsImV4cCI6MjA4ODI3MTk4Nn0.MMG1G9ZWooRFowq_GKPnELa4xJz1FY8hjFv9fsS37ow",
+
+            Authorization:
+              "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jdWNlcWNpYWFrcG1zY3piaHRlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI2OTU5ODYsImV4cCI6MjA4ODI3MTk4Nn0.MMG1G9ZWooRFowq_GKPnELa4xJz1FY8hjFv9fsS37ow",
+
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+
+          body: JSON.stringify({
+            name: name,
+            number: phone,
+            service: service,
+          }),
+        })
+          .then((response) => {
+            console.log("Supabase response:", response.status);
+          })
+          .catch((error) => {
+            console.log("Supabase error:", error);
+          });
+        /* ---------------------
+SEND TO GOOGLE SHEET 
+--------------------- */
+
+        $.ajax({
+          url: "https://docs.google.com/forms/u/0/d/e/1FAIpQLSf9rElL4V2lPPWXL4UhbM30KznCWbeH3-KLrJnOPrRugGWVNQ/formResponse",
+
+          data: {
+            "entry.1070560637": name,
+            "entry.1195034412": phone,
+            "entry.1107538770": service,
+          },
+
+          type: "POST",
+          dataType: "xml",
+
+          success: function () {},
+
+          error: function () {
+            window.location.replace(
+              "https://whitepearlnew.promed.care/thankyou.html",
+            );
+          },
+        });
+
+        return false;
+      }
+    </script>
+  </body>
+</html>
